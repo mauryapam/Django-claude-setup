@@ -1,0 +1,67 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python*)",
+      "Bash(pip*)",
+      "Bash(pip3*)",
+      "Bash(make*)",
+      "Bash(django-admin*)",
+      "Bash(pytest*)",
+      "Bash(coverage*)",
+      "Bash(black*)",
+      "Bash(isort*)",
+      "Bash(pylint*)",
+      "Bash(mypy*)",
+      "Bash(pycln*)",
+      "Bash(pre-commit*)",
+      "Bash(docker*)",
+      "Bash(docker-compose*)",
+      "Bash(git status)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git add*)",
+      "Bash(git stash*)",
+      "Bash(git branch*)",
+      "Bash(ls*)",
+      "Bash(find . *)",
+      "Bash(cat *)",
+      "Bash(echo *)"
+    ],
+    "deny": [
+      "Bash(git push*)",
+      "Bash(git reset --hard*)",
+      "Bash(rm -rf*)",
+      "Bash(DROP TABLE*)",
+      "Bash(python manage.py flush*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "FILE=\"$CLAUDE_TOOL_RESPONSE_file_path\"; if [[ \"$FILE\" == *.py ]]; then black --quiet \"$FILE\" 2>/dev/null; isort --quiet \"$FILE\" 2>/dev/null; fi"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "CMD=\"$CLAUDE_TOOL_INPUT_command\"; if echo \"$CMD\" | grep -qE 'DROP|TRUNCATE|flush|reset --hard'; then echo 'BLOCKED: Potentially destructive command. Confirm with user first.' && exit 1; fi"
+          }
+        ]
+      }
+    ]
+  },
+  "env": {
+    "DJANGO_SETTINGS_MODULE": "config.settings",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONUNBUFFERED": "1"
+  }
+}

@@ -1,0 +1,34 @@
+"""
+Query layer — ORM operations only.
+
+Rules:
+  - No business logic (no if/else decisions)
+  - Returns: QuerySet, model instance, or Python primitive
+  - Always use select_related/prefetch_related for FK traversal
+  - No imports from views, serializers, or services
+"""
+from typing import Optional
+from django.db.models import QuerySet
+
+from apps.common.models.example import Example
+
+
+class ExampleQuery:
+    @staticmethod
+    def get_by_id(pk: int) -> Optional[Example]:
+        return Example.objects.filter(pk=pk).first()
+
+    @staticmethod
+    def get_all_active() -> QuerySet:
+        return Example.objects.filter(is_active=True).order_by("-created_at")
+
+    @staticmethod
+    def create(**kwargs: object) -> Example:
+        return Example.objects.create(**kwargs)
+
+    @staticmethod
+    def update(instance: Example, **kwargs: object) -> Example:
+        for key, value in kwargs.items():
+            setattr(instance, key, value)
+        instance.save(update_fields=list(kwargs.keys()) + ["updated_at"])
+        return instance

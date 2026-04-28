@@ -1,0 +1,31 @@
+# Core Django
+Django==4.2.*
+djangorestframework==3.15.*
+django-cors-headers==4.*
+django-filter==24.*
+
+# Database — choose one:
+# PostgreSQL (default):
+psycopg2-binary==2.9.*
+# MySQL (alternative, requires libmysqlclient-dev):
+# mysqlclient==2.2.*
+
+# Cache
+redis==5.*
+django-redis==5.*
+
+# Auth
+PyJWT==2.*
+
+# Environment
+python-decouple==3.*
+
+# Logging
+python-json-logger==2.*
+
+# API throttling / rate limiting (optional)
+# django-ratelimit==4.*
+
+# Monitoring (add in production)
+# gunicorn==21.*
+# newrelic==9.*

@@ -1,0 +1,31 @@
+"""
+Serializers — input validation and output shaping only.
+No business logic. No ORM calls. No side effects.
+"""
+from rest_framework import serializers
+from apps.common.models.example import Example
+
+
+class ExampleSerializer(serializers.ModelSerializer):
+    """Response serializer — shapes the output returned to the client."""
+
+    class Meta:
+        model = Example
+        fields = ["id", "name", "created_at", "updated_at"]
+        read_only_fields = ["id", "created_at", "updated_at"]
+
+
+class CreateExampleSerializer(serializers.Serializer):
+    """Request serializer — validates POST/PUT body only. No model binding."""
+
+    name = serializers.CharField(max_length=255)
+    # Add more fields here
+
+    def validate_name(self, value: str) -> str:
+        if not value.strip():
+            raise serializers.ValidationError("Name cannot be blank.")
+        return value.strip()
+
+    def validate(self, attrs: dict) -> dict:
+        # Cross-field validation goes here
+        return attrs

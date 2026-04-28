@@ -1,0 +1,59 @@
+PYTHON   = python
+MANAGE   = $(PYTHON) manage.py
+APP      =
+PATH     = tests/
+PORT     = 8000
+N        =
+
+.PHONY: run run-port migrate mm sqlmig shell test lint format typecheck precommit docker-up docker-down docker-logs
+
+run:
+	$(MANAGE) runserver
+
+run-port:
+	$(MANAGE) runserver 0.0.0.0:$(PORT)
+
+migrate:
+	$(MANAGE) migrate
+
+mm:
+	$(MANAGE) makemigrations $(APP)
+
+sqlmig:
+	$(MANAGE) sqlmigrate common $(N)
+
+shell:
+	$(MANAGE) shell_plus
+
+test:
+	pytest $(PATH) --cov=apps --cov-report=term-missing -v
+
+test-fast:
+	pytest $(PATH) -x -q
+
+lint:
+	pylint apps/ --output-format=colorized
+
+format:
+	black apps/ tests/ && isort apps/ tests/
+
+typecheck:
+	mypy apps/ --ignore-missing-imports
+
+precommit:
+	pre-commit run --all-files
+
+docker-up:
+	docker compose up -d
+
+docker-down:
+	docker compose down
+
+docker-logs:
+	docker compose logs -f app
+
+collectstatic:
+	$(MANAGE) collectstatic --noinput
+
+check-deploy:
+	$(MANAGE) check --deploy

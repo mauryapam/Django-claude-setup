@@ -1,0 +1,17 @@
+-r base.txt
+
+# WSGI server
+gunicorn==21.*
+
+# Monitoring (pick one or more)
+# newrelic==9.*
+# sentry-sdk==1.*
+
+# AWS (if using Secrets Manager or S3)
+# boto3==1.*
+
+# GCP (if using Secret Manager)
+# google-cloud-secret-manager==2.*
+
+# Security
+cryptography==42.*

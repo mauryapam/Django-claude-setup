@@ -1,0 +1,55 @@
+"""
+View layer — HTTP request/response handling ONLY.
+
+Rules:
+  - No ORM calls (Model.objects.*)
+  - No business logic (no if/else beyond serializer.is_valid)
+  - Always declare permission_classes explicitly
+  - Always use is_valid(raise_exception=True)
+  - Use response helpers: success_response, created_response, no_content_response
+"""
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework.request import Request
+from rest_framework.permissions import IsAuthenticated
+
+from apps.common.services.example_service import ExampleService
+from apps.<app>.serializers.example_serializer import ExampleSerializer, CreateExampleSerializer
+from apps.common.utilities.response import success_response, created_response, no_content_response
+
+
+class ExampleListView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request: Request) -> Response:
+        service = ExampleService()
+        items = service.query.get_all_active()
+        return success_response(data=ExampleSerializer(items, many=True).data)
+
+    def post(self, request: Request) -> Response:
+        serializer = CreateExampleSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        service = ExampleService()
+        instance = service.create(**serializer.validated_data)
+        return created_response(data=ExampleSerializer(instance).data)
+
+
+class ExampleDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request: Request, pk: int) -> Response:
+        service = ExampleService()
+        instance = service.get_or_404(pk)
+        return success_response(data=ExampleSerializer(instance).data)
+
+    def put(self, request: Request, pk: int) -> Response:
+        serializer = CreateExampleSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        service = ExampleService()
+        instance = service.update(pk, serializer.validated_data)
+        return success_response(data=ExampleSerializer(instance).data)
+
+    def delete(self, request: Request, pk: int) -> Response:
+        service = ExampleService()
+        service.delete(pk)
+        return no_content_response()

@@ -1,0 +1,8 @@
+from django.urls import path
+
+from apps.example.views.example_view import ExampleListView, ExampleDetailView
+
+urlpatterns = [
+    path("", ExampleListView.as_view(), name="example_list"),
+    path("<int:pk>/", ExampleDetailView.as_view(), name="example_detail"),
+]

@@ -1,0 +1,36 @@
+"""
+Service layer — business logic and orchestration only.
+
+Rules:
+  - No HTTP imports (Request, Response, status codes)
+  - No serializer imports
+  - Raises APIError for domain errors (not Http404 or ValidationError)
+  - Can call: query layer, cache, external APIs, message queues
+"""
+from typing import Any
+
+from apps.common.model_queries.example_query import ExampleQuery
+from apps.common.exceptions.api_exceptions import APIError
+
+
+class ExampleService:
+    def __init__(self) -> None:
+        self.query = ExampleQuery()
+
+    def get_or_404(self, pk: int) -> Any:
+        instance = self.query.get_by_id(pk)
+        if not instance:
+            raise APIError(message="Example not found", code="not_found", status_code=404)
+        return instance
+
+    def create(self, **kwargs: object) -> Any:
+        # Add business validation here before calling query layer
+        return self.query.create(**kwargs)
+
+    def update(self, pk: int, data: dict) -> Any:
+        instance = self.get_or_404(pk)
+        return self.query.update(instance, **data)
+
+    def delete(self, pk: int) -> None:
+        instance = self.get_or_404(pk)
+        instance.delete()
